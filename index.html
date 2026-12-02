@@ -83,6 +83,22 @@
   .foot a { color: var(--muted); }
   .fallback { margin-top: 18px; }
 
+  /* the installer that fits the visitor's device comes first and stands out; the other stays available */
+  .rows { display: flex; flex-direction: column; }
+  .row.current { order: -1; }
+  .row.current .os b::after {
+    content: "お使いの環境"; margin-left: 10px; font-size: 12px; font-weight: 600; vertical-align: middle;
+    color: var(--accent-strong); background: var(--accent-soft); border-radius: 999px; padding: 2px 10px;
+  }
+  .row.other .btn { background: transparent; color: var(--accent-strong); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .row.other .btn:hover { background: var(--accent-soft); }
+  .row .btn[aria-disabled="true"] { background: var(--line); color: var(--muted); box-shadow: none; }
+  .notice { background: var(--accent-soft); border-radius: 14px; padding: 12px 16px; margin: 18px 0 0; font-size: 15px; }
+  .notice.alert { background: var(--warn-bg); color: var(--warn); }
+  details.how { border-top: 1px solid var(--line); padding: 4px 0; }
+  details.how:first-of-type { border-top: 0; }
+  details.how summary { cursor: pointer; font-weight: 600; font-size: 15px; padding: 12px 0; }
+
   @media (max-width: 560px) {
     .card { padding: 26px 20px; border-radius: 20px; }
     h1 { font-size: 22px; }
@@ -123,7 +139,8 @@
         <div class="date"><span class="label">公開日時</span><span id="published">…</span></div>
       </div>
 
-      <div class="row win">
+      <div class="rows" id="rows">
+      <div class="row win" id="row-win">
         <div class="os">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3.6l8.6-1.2v8.3H2zM11.8 2.2L22 .8v9.9H11.8zM2 11.9h8.6v8.3L2 19zM11.8 11.9H22v10.4l-10.2-1.4z"/></svg>
           <div><b>Windows 用インストーラー</b><small id="win-meta">Windows 10 / 11（64 ビット）</small></div>
@@ -132,7 +149,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>Windows をダウンロード</a>
       </div>
 
-      <div class="row mac">
+      <div class="row mac" id="row-mac">
         <div class="os">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="11" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M2 19.5h20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
           <div><b>Mac 用インストーラー</b><small id="mac-meta">Apple Silicon（M1 以降）搭載の Mac</small></div>
@@ -141,24 +158,28 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.500M12 15l4.500-4.500M4 20h16"/></svg>Mac をダウンロード</a>
       </div>
 
+      </div>
+      <p class="notice" id="device-notice" hidden></p>
       <p class="error" id="load-error" role="alert"></p>
       <p class="fallback" id="fallback" hidden>最新版を取得できませんでした。<a id="fallback-link" href="https://github.com/tomup-dev/diamond-resume-releases/releases/latest">Releases のページ</a>から、直接ダウンロードしてください。</p>
 
       <div class="notes">
-        <h3>Mac のインストール</h3>
-        <ol>
-          <li>ダウンロードした <strong>.dmg</strong> を開きます。</li>
-          <li>「Diamond Resume」を、<strong>アプリケーションフォルダへドラッグ</strong>します。</li>
-          <li>dmg を取り出してから、アプリケーションフォルダの「Diamond Resume」を起動します。</li>
-        </ol>
-        <p class="warn"><strong>dmg の中から直接起動しないでください。</strong>自動更新が、正しく動かなくなります。Intel の Mac には対応していません。</p>
-
-        <h3>Windows のインストール</h3>
-        <ol>
-          <li>ダウンロードした <strong>Setup の .exe</strong> を実行します。</li>
-          <li>「WindowsによってPCが保護されました」と出た場合は、<strong>「詳細情報」→「実行」</strong>を選びます（署名のない配布のため、初回に出ることがあります）。</li>
-        </ol>
-
+        <details class="how" id="how-mac" open>
+          <summary>Mac のインストール</summary>
+          <ol>
+            <li>ダウンロードした <strong>.dmg</strong> を開きます。</li>
+            <li>「Diamond Resume」を、<strong>アプリケーションフォルダへドラッグ</strong>します。</li>
+            <li>dmg を取り出してから、アプリケーションフォルダの「Diamond Resume」を起動します。</li>
+          </ol>
+          <p class="warn"><strong>dmg の中から直接起動しないでください。</strong>自動更新が、正しく動かなくなります。Intel の Mac には対応していません。</p>
+        </details>
+        <details class="how" id="how-win" open>
+          <summary>Windows のインストール</summary>
+          <ol>
+            <li>ダウンロードした <strong>Setup の .exe</strong> を実行します。</li>
+            <li>「WindowsによってPCが保護されました」と出た場合は、<strong>「詳細情報」→「実行」</strong>を選びます（署名のない配布のため、初回に出ることがあります）。</li>
+          </ol>
+        </details>
         <h3>アップデート</h3>
         <p>アプリは、起動したあとに、新しい版を確認します。見つかると、ダウンロードするかを聞かれます。手動で確認するには、メニューの「ヘルプ」→「更新を確認…」を使います。更新は、アプリを終了したときに入れ替わり、そのあとに、アプリをもう一度起動します。</p>
       </div>
@@ -219,9 +240,59 @@ async function loadRelease() {
   if (!win && !mac) throw new Error('no installers');
 }
 
+// Which installer to put first. It only orders and explains: both buttons always work.
+function detectPlatform() {
+  const ua = navigator.userAgent || '';
+  const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+  // iPadOS reports itself as a Mac, with a touch screen
+  if (/iPhone|iPad|iPod|Android/i.test(ua) || (/Mac/i.test(platform) && navigator.maxTouchPoints > 1)) return 'mobile';
+  if (/Win/i.test(platform) || /Windows/i.test(ua)) return 'windows';
+  if (/Mac/i.test(platform) || /Macintosh/i.test(ua)) return 'mac';
+  return 'other';
+}
+
+// Only Chromium says whether a Mac is Apple Silicon ("arm") or Intel ("x86"); Safari and Firefox do not.
+async function macChip() {
+  try {
+    const values = await navigator.userAgentData.getHighEntropyValues(['architecture']);
+    return values.architecture || '';
+  } catch { return ''; }
+}
+
+async function adaptToDevice(forced, forcedChip) {
+  const os = forced || detectPlatform();
+  document.body.dataset.os = os;
+  const rows = { windows: $('row-win'), mac: $('row-mac') };
+  for (const [name, row] of Object.entries(rows)) {
+    row.classList.toggle('current', name === os);
+    row.classList.toggle('other', os === 'mobile' || (name !== os && (os === 'windows' || os === 'mac')));
+  }
+  $('how-mac').open = os !== 'windows';
+  $('how-win').open = os !== 'mac';
+  const notice = $('device-notice');
+  notice.classList.remove('alert');
+  notice.hidden = true;
+  if (os === 'mobile') {
+    notice.textContent = 'このアプリは、パソコン（Windows または Mac）用です。パソコンで、このページを開いてください。';
+  } else if (os === 'other') {
+    notice.textContent = 'このアプリは、Windows と Mac に対応しています。お使いの OS では、動作しません。';
+  } else if (os === 'mac') {
+    const chip = forcedChip === undefined ? await macChip() : forcedChip;
+    if (chip === 'arm') return;
+    if (chip === 'x86') {
+      notice.classList.add('alert');
+      notice.textContent = 'お使いの Mac は Intel のようです。このインストーラーは、Apple Silicon（M1 以降）用で、動きません。';
+    } else {
+      notice.textContent = 'この Mac が Apple Silicon（M1 以降）か、確認してください（Apple メニュー →「この Mac について」のチップが「Apple M…」）。Intel の Mac には対応していません。';
+    }
+  } else { return; }
+  notice.hidden = false;
+}
+
 async function showDownload() {
   $('gate').hidden = true;
   $('download').hidden = false;
+  adaptToDevice();
   try { await loadRelease(); }
   catch {
     $('version').textContent = '—';
